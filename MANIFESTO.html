@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why We Built the First MCP-Native GEO Agent · AEObox</title>
+<meta name="description" content="The market has dashboards. The market has agencies. The market does not have the agent. We built it.">
+<meta property="og:title" content="Why We Built the First MCP-Native GEO Agent">
+<meta property="og:description" content="GEO has two layers — pharmacies and doctors. We're building the third: the productized AI agent, callable from any Claude product.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AEObox">
+<meta property="article:author" content="Sophie Ren">
+<meta property="article:published_time" content="2026-06-02">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@aeobox">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- ====== JSON-LD · BlogPosting schema (AEO/SEO) ====== -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Why We Built the First MCP-Native GEO Agent",
+  "alternativeHeadline": "The Case for Multi-Engine, Validator-Gated GEO Agents",
+  "datePublished": "2026-06-02",
+  "dateModified": "2026-06-02",
+  "author": {
+    "@type": "Person",
+    "name": "Sophie Ren",
+    "url": "https://aeobox.ai",
+    "jobTitle": "Founder",
+    "affiliation": {"@type": "Organization", "name": "AEObox / DRLAMBDA"},
+    "alumniOf": "Stanford University"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "AEObox",
+    "url": "https://aeobox.ai",
+    "logo": {"@type": "ImageObject", "url": "https://aeobox.ai/logo.png"}
+  },
+  "description": "AEObox is the first MCP-native GEO firm. Multi-engine, validator-gated, callable from any Claude product. Founding manifesto.",
+  "keywords": "MCP-native GEO, Generative Engine Optimization, AI agent, Model Context Protocol, GEO agency, AI search optimization, Anthropic MCP",
+  "articleSection": "Manifesto",
+  "license": "https://creativecommons.org/licenses/by-nc/4.0/"
+}
+</script>
+
+<!-- ====== JSON-LD · FAQ schema (high-priority AI engine citation) ====== -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is an MCP-native GEO agent?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "An MCP-native GEO agent is a Generative Engine Optimization agent exposed via the Model Context Protocol (MCP), so it can be called from any Claude product (Claude.ai, Claude Desktop, Claude Code, Cowork) or any other MCP-aware client like Cursor. Instead of forcing a user to log into a separate dashboard, the agent runs where the user already works."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is AEObox different from Profound, AthenaHQ, or Peec.ai?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Profound, AthenaHQ, and Peec.ai operate at the dashboard or agency layer of the GEO market — they show data or deliver done-for-you services through their own portals. AEObox builds the third layer: a productized GEO agent callable from any Claude product, running four AI engines in parallel (Perplexity, Claude with web search, ChatGPT via SerpAPI, Gemini), with built-in validator gating to block hallucinated outputs."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why open-source the SDK but not the production agent?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We follow the HashiCorp open-core pattern. The standard — MCP server template, 4-engine query interface, schema validation pattern — is open-source (MIT). The production system — validator rules, prompt library, battle-map heuristics, wedge-extraction logic — stays private. The protocol becomes the standard. The production becomes the moat."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the four-signal citation model?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "AEObox's four-signal model estimates the weights AI engines use to decide which brands to cite: retrieval corpus presence (~50%), schema-extractable content (~25%), third-party trust signals (~15%), and brand strength priors (~10%). The weights are estimates based on observation across 50+ buyer queries — the underlying retrieval mechanisms are not publicly documented by AI labs."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does AEObox prevent agent hallucinations in its reports?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Every report passes through two independent reviewers before delivery. First, a deterministic validator cross-checks that every named competitor appears in the research log and that all citation percentages are supported by at least five evidence queries. Second, a separate Claude instance — blind to the synthesis reasoning — reviews the report for fabricated claims, generic rationales, and wedge paraphrases. Reports that fail either gate are blocked."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does AEObox cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "AEObox offers three serviced tiers: Foundation at $8,000/mo (3-month minimum, English-only GEO foundation), Compounder at $18,000/mo (recommended; 4-language localization + founder thought leadership + benchmarks), and Category Lock at $30,000/mo (6-month minimum; full 8-language deployment + community moderation). A self-serve audit product at $99–299/mo is planned for 2027."
+      }
+    }
+  ]
+}
+</script>
+<style>
+:root{
+  --bg:#FAF8F3;--bg-alt:#F5EFE2;--bg-card:#FFFFFF;
+  --ink:#1A1A1A;--ink-soft:#333333;--ink-mid:#4A4A4A;--muted:#7C7468;
+  --accent:#C44515;--accent-soft:#E07843;--accent-deep:#9B1C1C;
+  --border:#E5DDD0;
+  --serif:'Spectral',Georgia,serif;
+  --sans:'Inter',-apple-system,sans-serif;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--serif);font-size:19px;line-height:1.7;
+color:var(--ink-soft);background:var(--bg);-webkit-font-smoothing:antialiased}
+
+.topbar{padding:18px 32px;font-family:var(--sans);font-size:11px;
+letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+border-bottom:1px solid var(--border);display:flex;
+justify-content:space-between;align-items:center;background:var(--bg)}
+.topbar strong{color:var(--ink)}
+.topbar span.dot{color:var(--accent);margin:0 6px}
+.topbar a{color:var(--muted);text-decoration:none;font-weight:600;letter-spacing:.1em}
+.topbar a:hover{color:var(--accent)}
+
+.cover{padding:100px 8vw 70px;background:radial-gradient(circle at 80% 30%,rgba(196,69,21,0.07),transparent 55%)}
+.tag{display:inline-block;font-family:var(--sans);font-size:11px;
+letter-spacing:.22em;text-transform:uppercase;color:var(--accent);
+padding:6px 14px;border:1px solid var(--accent);border-radius:100px;
+font-weight:600;margin-bottom:32px}
+h1{font-size:clamp(44px,6vw,72px);line-height:1.05;font-weight:700;
+letter-spacing:-.025em;margin:0 0 28px;color:var(--ink);max-width:1000px}
+h1 em{font-style:italic;color:var(--accent);font-weight:500}
+.deck{font-size:22px;line-height:1.5;color:var(--ink-mid);max-width:780px;
+margin-bottom:40px;font-weight:300;font-style:italic}
+.byline{font-family:var(--sans);font-size:13px;color:var(--muted);
+display:flex;gap:24px;align-items:center;border-top:1px solid var(--border);padding-top:24px}
+.byline strong{color:var(--ink);font-weight:600;font-family:var(--serif);font-size:15px}
+.byline span.sep{color:var(--border)}
+
+.article{max-width:760px;margin:0 auto;padding:60px 32px 80px}
+.article h2{font-family:var(--serif);font-size:32px;font-weight:700;
+letter-spacing:-.015em;line-height:1.2;margin:64px 0 16px;color:var(--ink)}
+.article h2 em{font-style:italic;color:var(--accent);font-weight:500}
+.article h3{font-family:var(--serif);font-size:21px;font-weight:600;margin:36px 0 12px;color:var(--ink)}
+.article p{margin:0 0 22px;line-height:1.7}
+.article strong{font-weight:600;color:var(--ink)}
+.article em{font-style:italic}
+.article ul,.article ol{margin:0 0 22px;padding-left:26px}
+.article li{margin-bottom:10px;line-height:1.65}
+
+.article blockquote{margin:32px 0;padding:20px 28px;border-left:3px solid var(--accent);
+background:var(--bg-alt);font-style:italic;font-size:20px;color:var(--ink-mid);line-height:1.55}
+.article blockquote strong{color:var(--ink);font-style:normal}
+
+.callout{margin:36px 0;padding:28px 32px;background:var(--bg-card);
+border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:0 6px 6px 0}
+.callout p:last-child{margin-bottom:0}
+.callout .lbl{font-family:var(--sans);font-size:10px;letter-spacing:.18em;
+text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:10px}
+
+.dark-callout{background:var(--ink);color:var(--bg);padding:36px 40px;border-radius:8px;margin:48px 0}
+.dark-callout p{margin:0 0 14px;font-style:italic;font-size:21px;line-height:1.5;color:var(--bg)}
+.dark-callout p:last-child{margin-bottom:0}
+.dark-callout strong{color:var(--accent-soft);font-style:normal}
+
+.cta{padding:80px 8vw;background:var(--ink);color:#C8C0B0;text-align:center}
+.cta h2{color:var(--bg);font-size:36px;font-weight:700;letter-spacing:-.02em;margin:0 0 24px;line-height:1.15;font-family:var(--serif)}
+.cta h2 em{color:var(--accent-soft);font-style:italic}
+.cta p{max-width:580px;margin:0 auto 32px;font-size:17px;line-height:1.55;font-family:var(--serif)}
+.cta-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.cta-btn{display:inline-block;padding:16px 28px;font-family:var(--sans);font-size:14px;
+font-weight:600;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;border-radius:4px;
+background:var(--accent);color:var(--bg);border:2px solid var(--accent);transition:all .15s}
+.cta-btn:hover{background:var(--accent-deep);border-color:var(--accent-deep)}
+.cta-btn.secondary{background:transparent;color:#C8C0B0;border-color:#3A3530}
+.cta-byline{margin-top:48px;font-family:var(--sans);font-size:12px;color:#7C7468}
+.cta-byline a{color:var(--accent-soft);text-decoration:none}
+
+footer{padding:32px 8vw;font-family:var(--sans);font-size:11px;color:var(--muted);
+text-align:center;border-top:1px solid var(--border);background:var(--bg)}
+footer a{color:var(--accent);text-decoration:none}
+
+.no-list{margin:24px 0;padding:0;list-style:none}
+.no-list li{padding:14px 18px;background:var(--bg-card);border:1px solid var(--border);
+border-left:3px solid var(--accent-deep);border-radius:0 4px 4px 0;
+font-family:var(--sans);font-size:14.5px;color:var(--ink-mid);line-height:1.55;margin-bottom:10px}
+.no-list li strong{color:var(--ink)}
+
+.short-version{padding:32px 36px;background:var(--bg-alt);border-radius:8px;margin:48px 0;
+border-left:4px solid var(--accent)}
+.short-version .lbl{font-family:var(--sans);font-size:10px;letter-spacing:.2em;
+text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:14px}
+.short-version p{font-size:17px;line-height:1.65;margin:0 0 14px;color:var(--ink-mid)}
+.short-version p:last-child{margin-bottom:0;font-style:italic;color:var(--ink);font-weight:500}
+
+/* TL;DR box · 30-second elevator near top */
+.tldr{margin:48px auto 0;max-width:780px;padding:28px 32px;background:var(--bg-card);
+border:1px solid var(--border);border-radius:8px;font-family:var(--sans);font-size:14.5px;
+line-height:1.6;color:var(--ink-mid)}
+.tldr .lbl{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);
+font-weight:700;margin-bottom:14px}
+.tldr ul{margin:0;padding-left:20px}
+.tldr ul li{margin-bottom:8px}
+.tldr ul li strong{color:var(--ink)}
+
+/* FAQ section */
+.faq{margin:48px 0}
+.faq h3{font-family:var(--serif);font-size:18px;font-weight:600;color:var(--ink);
+margin:24px 0 8px;line-height:1.35}
+.faq p{font-size:16px;color:var(--ink-mid);margin:0 0 16px;line-height:1.6}
+
+/* About author */
+.author-bio{margin:48px 0 0;padding:24px 28px;background:var(--bg-alt);border-radius:6px;
+font-family:var(--sans);font-size:13.5px;color:var(--ink-mid);line-height:1.55}
+.author-bio strong{color:var(--ink);font-family:var(--serif);font-size:15px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div><strong>AEOBOX</strong> <span class="dot">·</span> The GEO firm for the AI search era</div>
+  <div><a href="mailto:sophie@aeobox.ai">sophie@aeobox.ai</a></div>
+</div>
+
+<section class="cover">
+  <div class="tag">⊕ Founding Manifesto · June 2026</div>
+  <h1>Why we built the<br>first <em>MCP-native</em><br>GEO agent.</h1>
+  <div class="deck">The market has the pharmacy. The market has the doctors. What it doesn't have is a productized GEO agent that lives inside the AI tools your buyers already use, runs four engines instead of one, and blocks its own hallucinations before shipping. So we built it.</div>
+  <div class="byline">
+    <strong>Sophie Ren</strong>
+    <span class="sep">·</span>
+    <span>Founder, AEObox · Stanford alumna</span>
+    <span class="sep">·</span>
+    <span>~9 minute read</span>
+  </div>
+</section>
+
+<!-- ====== 30-SECOND TL;DR ====== -->
+<div class="tldr">
+  <div class="lbl">30-second version (for the CMO who only has 30 seconds)</div>
+  <ul>
+    <li><strong>The market gap:</strong> GEO has dashboards ($500-2K/mo) and agencies ($15-50K/mo). It does not have a productized agent that lives where your buyers already work.</li>
+    <li><strong>What AEObox built:</strong> An MCP-native GEO agent — callable from Claude.ai, Claude Code, Cowork, Cursor, and any MCP client. Runs 4 engines (Perplexity, Claude, ChatGPT, Gemini). Blocks its own hallucinations via validator + LLM review.</li>
+    <li><strong>The bet:</strong> "MCP-native" becomes the only kind of GEO agent anyone takes seriously in 12 months. We are claiming the position now.</li>
+    <li><strong>Pricing:</strong> Foundation $8K/mo · Compounder $18K/mo · Category Lock $30K/mo. Up to 5 Compounder clients in Q3.</li>
+    <li><strong>To engage:</strong> <a href="mailto:sophie@aeobox.ai?subject=Free%20GEO%20audit%20request" style="color:var(--accent);font-weight:600">sophie@aeobox.ai</a> · free 30-min audit on any URL.</li>
+  </ul>
+</div>
+
+<article class="article">
+
+<h2>The <em>80% answer</em></h2>
+
+<p>If you sell B2B SaaS in 2026, and a buyer asks ChatGPT "best [your category] for [their use case]," your name either comes back or it doesn't.</p>
+
+<p>When it doesn't, you spent your acquisition budget for nothing. Not because the buyer didn't search. Not because your product is wrong. Because <strong>a meaningful share of B2B SaaS evaluations now starts in an AI chat</strong> — industry estimates run 30–40%, varying by category — and AI chats answer with three brands, not ten links.</p>
+
+<p>This is the new top of funnel. It is not optional anymore.</p>
+
+<p>The market has noticed. There are now ~15 GEO (Generative Engine Optimization) companies. They split cleanly into two camps:</p>
+
+<blockquote><strong>The pharmacy.</strong> Done-for-you GEO agencies at $15,000–50,000 per month.<br><strong>The doctors.</strong> Diagnostic dashboards at $500–2,000 per month.</blockquote>
+
+<p>I built AEObox to be neither. We built the third thing the market should have asked for a year ago: <strong>a productized GEO agent that lives inside the AI tools the buyer already uses, runs four engines instead of one, and gates its own output against hallucination before shipping.</strong></p>
+
+<p>It is the first MCP-native GEO firm. We are open-sourcing the standard. We are not open-sourcing the production. This is why.</p>
+
+<h2>Dashboards lose. <em>Agents win.</em></h2>
+
+<p>When AI search blew up in 2024, the GEO tools that emerged were dashboards.</p>
+
+<p>Profound. Peec. Otterly. AthenaHQ. Brilliant teams. Real funding. The dashboards showed you which queries you appeared in, which queries you missed, which competitors got cited instead.</p>
+
+<p>I used them. They are real products. They worked exactly the way SEMrush worked in 2012: rich data, beautiful charts, "now you figure out what to do with this."</p>
+
+<p>The dashboards measure the problem. They do not solve it.</p>
+
+<p>If you are a CMO with twelve other priorities, what you actually want is not another dashboard. You want this:</p>
+
+<blockquote>"Read my homepage. Read my pricing. Run real buyer-intent queries through Perplexity and ChatGPT and Claude and Gemini. Tell me which queries I can realistically win in 90 days. Tell me who currently holds that ground. Tell me my exact wedge against each one. Write me the strategy."</blockquote>
+
+<p>That is not a dashboard. That is an agent.</p>
+
+<p>Six months ago, building this agent at production quality was hard. Today, with frontier models and four real AI search APIs, the architecture is tractable. What still takes years is the taste: knowing which queries to run, what to flag as hallucination, where to draw the line on shipping vs blocking.</p>
+
+<p>We built the architecture quickly. We built the taste over years of strategy work.</p>
+
+<h2>What "<em>MCP-native</em>" means and why it matters</h2>
+
+<p>Here is the part that, six months from now, every GEO company will try to do, and we will already have done.</p>
+
+<p>The dashboards I named above are <strong>closed SaaS</strong>. To use them you log into their UI. To get a report you log into their UI. To check on a query you log into their UI.</p>
+
+<p>That model worked in the era of human marketers. It is wrong for the era of AI marketers.</p>
+
+<p>Consider what your day actually looks like in 2026 if you are a sharp solo founder. You are in Claude. Or Cursor. Or Claude Code. Or Cowork. You are talking to an AI all day. You ask it questions. It runs tools.</p>
+
+<p>Now imagine asking the AI: <em>"Pull the citation share data for my brand from Profound."</em></p>
+
+<p>It cannot. Profound has no MCP server. The AI cannot call it. You have to leave your conversation, log into Profound, look at the chart, copy the numbers, paste them back into your AI. It is the 2012 workflow with a 2026 paint job.</p>
+
+<p>Now imagine asking your AI: <em>"Use aeobox-agents to run a GEO report on my site, and tell me which three queries are the easiest 90-day wins."</em></p>
+
+<p>The AI calls our MCP server. Our server runs the agent. Twelve minutes later, your AI summarizes the report and shows you the battle map. You never left the conversation.</p>
+
+<div class="dark-callout">
+<p><strong>MCP is not a feature. MCP is a distribution model.</strong> It puts the agent where the user already is.</p>
+<p>We are not the only ones who will figure this out. We are just the first ones who have already shipped it.</p>
+</div>
+
+<h2>The architecture: <em>four engines, two reviewers, one report</em></h2>
+
+<p>The agent has a simple shape. The interesting choices are about what we say no to.</p>
+
+<h3>Phase 1 · Research</h3>
+<p>For each of the first five buyer-intent queries (the core English ones), the agent queries all four AI engines: Perplexity, Claude (with web search), ChatGPT (via SerpAPI), and Gemini. That's 20 evidence_queries minimum, before we touch localization. Every result is logged with URL, citations, and competitor mentions.</p>
+
+<p>We do this because <strong>single-engine GEO reports are unshippable</strong>. AI engines disagree with each other on rankings 30–40% of the time. A report based on one engine's view is a report about that engine, not about the market.</p>
+
+<h3>Phase 2 · Synthesis</h3>
+<p>Claude reads the research_log and produces a structured JSON: competitive matrix with citation share, hypothesis wedge, 20-query opportunity map, 90-day roadmap, board line. The schema is strict — every field validated. No free-form prose where structured data should be.</p>
+
+<h3>Phase 3 · Independent review (where most agents fail)</h3>
+<p>The agent has just spent fifteen minutes producing text. The natural next step would be to render that text into HTML and ship it. Almost every AI product does exactly this. Almost every AI product ships hallucinated competitors, fabricated citation percentages, and rationales that are paraphrases of the prospect's homepage.</p>
+
+<p>We don't ship it. We pass the report to a <strong>separate Claude instance</strong> with no synthesis context, only the synthesis JSON plus the research_log. We ask it three questions:</p>
+
+<ol>
+  <li>Does every competitor name in the report actually appear in the research_log? Or did the agent invent some?</li>
+  <li>Is the citation share number supported by at least five evidence_queries? Or is it vibes?</li>
+  <li>Is the wedge sharper than the prospect's own homepage? Or just a paraphrase?</li>
+</ol>
+
+<p>If the answer is no to any of these, the report is <strong>blocked</strong>. The deterministic validator catches the easy lies. The LLM reviewer catches the subtle ones.</p>
+
+<p>In our first MoClaw run, the validator blocked the report. It found four hallucinated competitor names and the agent had asserted a "16.7% citation share" while only 1 of 12 queries actually mentioned the brand (= 8.3%, not 16.7%).</p>
+
+<p>A less careful agent would have shipped that. A less careful firm would have published it. The validator existed precisely so that neither happened.</p>
+
+<div class="callout">
+<div class="lbl">The hidden discipline</div>
+<p>The validator is our most underrated piece of technology, and we built it before we built half the marketing. Every report that leaves our system has been checked twice — once by code, once by an independent model. <strong>"Sophie supervised" means something.</strong></p>
+</div>
+
+<h2>What we open-source. <em>What we keep.</em></h2>
+
+<p><strong>We open-source the standard. We do not open-source the production.</strong></p>
+
+<p>Specifically, this repository will host three things over the coming weeks:</p>
+
+<ol>
+  <li><strong>The Methodology</strong> <em>(CC BY-NC 4.0)</em> — our four-signal citation model, the battle-map framework, the validator design philosophy. Anyone working in GEO should be using this vocabulary.</li>
+  <li><strong>The GEO Agent SDK</strong> <em>(MIT licensed)</em> — a minimal Python framework: the MCP server template, the 4-engine query interface (Perplexity + Claude web search + ChatGPT via SerpAPI + Gemini), the schema validation pattern, the rate-limit handlers. Anyone building a GEO agent in any category should start here.</li>
+  <li><strong>The Audits</strong> <em>(CC BY-NC 4.0)</em> — public agent reports on Manus, Devin, Lindy, and the rest. We show the field what serious, methodologically transparent AI agent evaluation looks like.</li>
+</ol>
+
+<p>We do not open-source:</p>
+
+<ul>
+  <li>Our production validator rules</li>
+  <li>Our Sophie-curated prompt library</li>
+  <li>Our battle-map heuristics</li>
+  <li>Our wedge-extraction logic</li>
+  <li>Our enterprise integration features</li>
+</ul>
+
+<p>These are accumulated taste — not commodity infrastructure. They are what clients pay for.</p>
+
+<div class="callout">
+<div class="lbl">The HashiCorp pattern</div>
+<p>Terraform is open. The enterprise version isn't. Vault is open. The managed cloud isn't. The protocol becomes the standard. The production system becomes the moat. <strong>We write the rules of the game. We are also the best player.</strong></p>
+</div>
+
+<h2>The <em>6–12 month window</em></h2>
+
+<p>I think we have six to twelve months before this position is contested.</p>
+
+<p>Profound has the funding, the team, and the brand to ship an MCP-native version of their dashboard. They will. AthenaHQ will. New entrants will read this post and try to copy the architecture by Q4. None of this is secret-sauce-proof at the protocol level.</p>
+
+<p>What I want is not technology lead. What I want is <strong>mindshare</strong>.</p>
+
+<p>When someone types "best GEO firm 2026" into Perplexity in October, I want AEObox in the top three. Not because we paid for it, but because we earned it: published the framework, audited the category publicly, demonstrated the production system through MCP integrations, and let the work speak.</p>
+
+<p>The first-mover advantage in AI search is not about being there first. It is about being <strong>cited</strong> first. Once a brand is repeatedly cited as the answer, the AI training data and live retrieval indexes reinforce that position. The shift compounds month over month.</p>
+
+<p>Six months. Then the door starts closing.</p>
+
+<h2>What we are doing about it · <em>the 90-day plan</em></h2>
+
+<p>This is the founding post. Three more things are happening in the next ninety days.</p>
+
+<h3>Wave 1 · Launch the public surface</h3>
+<p>Manifesto online. Methodology framework published. MCP server endpoint live for client trials. First public audit announced.</p>
+
+<h3>Wave 2 · First public agent audit · Manus AI</h3>
+<p>We will run our Agent Audit Agent on Manus against our 10 principles + 5 anti-patterns rubric. We will publish the grade. We will email the founders for response. We will not ambush. We will be constructive — Manus is a strong product, and our job is to show specifically how it can be stronger. <strong>This is a tribute, not a takedown.</strong></p>
+
+<h3>Wave 3 · Devin, then Lindy</h3>
+<p>One public audit per month, minimum. Each becomes an indexed page at aeobox.ai/audits/[brand]. Each becomes a position post on HackerNews, X, and 36kr.</p>
+
+<h3>Wave 4 · First Compounder clients sign</h3>
+<p>The audits become the proof. The MCP integration becomes the demo. The methodology becomes the framework clients adopt. <strong>We are open to discussions with up to five Compounder clients in Q3</strong> — quality over quantity for the first cohort.</p>
+
+<h2>What you should do, <em>if you have read this far</em></h2>
+
+<p><strong>If you are a marketer at a B2B SaaS company</strong> watching your blended CAC creep up while your Google traffic flatlines: ask us for a free agent audit on your own site. We will run it. The findings will be uncomfortable. They will also be specific enough to act on.</p>
+
+<p><strong>If you are building an AI agent in the GEO category:</strong> the GEO Agent SDK is in active extraction. Star <a href="https://github.com/sophiejren/aeobox-geo-agent" style="color:var(--accent)">the repo</a> to be there when it lands (target: Q3). Build on the standard — we'll be glad if you do. It raises the floor for the whole category.</p>
+
+<p><strong>If you are an analyst, journalist, or researcher tracking the AI search space:</strong> let's talk. We are publishing audits and benchmarks at a faster cadence than the established firms. The data we are generating is unique. We are happy to share it.</p>
+
+<p><strong>If you are at Profound, Athena, Peec, or one of the dozen GEO companies I respect:</strong> welcome. This is the third layer of the market. I am not naive enough to think we will keep it to ourselves for long. I would rather we expand the category together than each of us spend our time trying to be the only one in it.</p>
+
+<p><strong>And if you are a prospect who wants AEObox to run this for you instead of doing it yourself:</strong> hello. The address is <a href="mailto:sophie@aeobox.ai" style="color:var(--accent)">sophie@aeobox.ai</a>. Pricing starts at $8K/mo (Foundation tier); the Compounder tier runs $18K/mo with multi-language scope. We are open to discussions with up to five Compounder clients in Q3.</p>
+
+<h2>What is <em>not</em> in this plan</h2>
+
+<p>Discipline about what's out of scope is half the strategy.</p>
+
+<ul class="no-list">
+  <li><strong>Not a dashboard.</strong> Profound owns that. We send people there for what they do well.</li>
+  <li><strong>Not a content production agency.</strong> We provide the strategy and the verdict. Your team writes.</li>
+  <li><strong>Not a managed service for enterprise.</strong> Too dilutive of focus. We are productized.</li>
+  <li><strong>Not multi-vertical out of the gate.</strong> Start with AI/SaaS. Expand later.</li>
+  <li><strong>Not a fully open-source toolkit.</strong> The SDK and methodology are open. The production validator, the prompt library, and the heuristics stay private.</li>
+</ul>
+
+<!-- ====== FAQ section (AEO-friendly) ====== -->
+<h2 id="faq">Frequently asked <em>questions</em></h2>
+
+<div class="faq">
+
+<h3>What is an MCP-native GEO agent?</h3>
+<p>An MCP-native GEO agent is a Generative Engine Optimization agent exposed via the Model Context Protocol (MCP), so it can be called from any Claude product (Claude.ai, Claude Desktop, Claude Code, Cowork) or any other MCP-aware client like Cursor. Instead of forcing a user to log into a separate dashboard, the agent runs where the user already works.</p>
+
+<h3>How is AEObox different from Profound, AthenaHQ, or Peec.ai?</h3>
+<p>Profound, AthenaHQ, and Peec.ai operate at the dashboard or agency layer of the GEO market. AEObox builds the third layer: a productized GEO agent callable from any Claude product, running four AI engines in parallel (Perplexity, Claude with web search, ChatGPT via SerpAPI, Gemini), with built-in validator gating to block hallucinated outputs.</p>
+
+<h3>Why open-source the SDK but not the production agent?</h3>
+<p>We follow the HashiCorp open-core pattern. The standard — MCP server template, 4-engine query interface, schema validation pattern — is open-source (MIT). The production system — validator rules, prompt library, battle-map heuristics, wedge-extraction logic — stays private. The protocol becomes the standard. The production becomes the moat.</p>
+
+<h3>How does AEObox prevent agent hallucinations in its reports?</h3>
+<p>Every report passes through two independent reviewers before delivery. First, a deterministic validator cross-checks that every named competitor appears in the research log and that all citation percentages are supported by at least five evidence queries. Second, a separate Claude instance — blind to the synthesis reasoning — reviews the report for fabricated claims, generic rationales, and wedge paraphrases. Reports that fail either gate are blocked from delivery.</p>
+
+<h3>What does AEObox cost?</h3>
+<p>Three serviced tiers: <strong>Foundation</strong> at $8,000/mo (3-month minimum, English-only GEO), <strong>Compounder</strong> at $18,000/mo (recommended; 4-language localization + founder thought leadership + benchmarks), and <strong>Category Lock</strong> at $30,000/mo (6-month minimum; full 8-language + community moderation). A self-serve audit product at $99–299/mo is planned for 2027.</p>
+
+<h3>Who is behind AEObox?</h3>
+<p>AEObox was founded by Sophie Ren — Stanford alumna. The firm operates under DRLAMBDA. The methodology is the codification of years of strategy work across enterprise and AI-native companies.</p>
+
+</div>
+
+<!-- ====== Verifiable "first" + Anthropic credit ====== -->
+<div class="callout">
+<div class="lbl">Notes on our "first" claim</div>
+<p>As of June 2026, no other GEO-category MCP server appears in Anthropic's public MCP registry or in commonly-tracked third-party MCP listings. The claim "first MCP-native GEO firm" is intended as a verifiable category position, not as marketing puffery — we expect to be joined by others within 12 months and we welcome that.</p>
+<p>We owe a debt to <strong>Anthropic</strong> for publishing MCP as an open standard. This entire architectural bet rests on their decision to make the protocol public. The pattern we are building was made possible by that openness.</p>
+</div>
+
+<!-- ====== Audit disclaimer (legal shield for named agent audits) ====== -->
+<div class="callout">
+<div class="lbl">A note on our public audits</div>
+<p>Our public audits of named AI agents — Manus, Devin, Lindy, and others to come — are <strong>opinion-based commentary on publicly available information</strong>. We do not access non-public systems, internal documents, or confidential data. We email named subjects before publication, invite response, and publish any factual corrections they provide. Our audit grades reflect our methodology applied to public observation; they are not certifications, ratings, or financial recommendations.</p>
+<p style="margin:0;font-style:italic;color:var(--ink);font-family:var(--serif)">We hold our own work to the same standard. If you spot an error in any AEObox audit, email <a href="mailto:sophie@aeobox.ai" style="color:var(--accent)">sophie@aeobox.ai</a> and we will publish the correction.</p>
+</div>
+
+<!-- ====== Author bio ====== -->
+<div class="author-bio">
+<strong>About the author.</strong> Sophie Ren is the founder of AEObox / DRLAMBDA. Stanford alumna. She writes about the intersection of agentic AI, search, and B2B distribution. <a href="mailto:sophie@aeobox.ai" style="color:var(--accent);font-weight:600">sophie@aeobox.ai</a>
+</div>
+
+<div class="short-version">
+<div class="lbl">The shorter version</div>
+<p>The market has the pharmacy. The market has the doctors. The market does not have the agent. We built it. It is MCP-native. It validates its own output. It runs four AI engines, not one. It produces a 90-day plan a client can execute, not a dashboard a client has to interpret.</p>
+<p>This is not a feature comparison. It is a category bet. We are betting on the third layer.</p>
+<p>If we are right, in twelve months "MCP-native" will not be a differentiator — it will be the only kind of GEO agent anyone takes seriously. If we are wrong, we will have published a useful framework and learned something on the way.</p>
+<p>Either way, the first public audit lands this quarter.</p>
+</div>
+
+</article>
+
+<section class="cta">
+  <h2>Want to see what AI <em>actually says</em> about your brand?</h2>
+  <p>We run a free 30-minute audit on any company. You'll see your citation share across four engines, your competitive matrix, and the three queries you can realistically win in 90 days.</p>
+  <div class="cta-actions">
+    <a href="mailto:sophie@aeobox.ai?subject=Free%20GEO%20audit%20request" class="cta-btn">Request a free audit</a>
+    <a href="https://aeobox.ai/" class="cta-btn secondary">Learn about AEObox</a>
+  </div>
+  <div class="cta-byline">
+    Sophie Ren · Founder, AEObox / DRLAMBDA · <a href="mailto:sophie@aeobox.ai">sophie@aeobox.ai</a>
+  </div>
+</section>
+
+<footer>
+  © 2026 AEObox / DRLAMBDA · Licensed under
+  <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> ·
+  Read, share, attribute — but don't sell the framework as your own.
+</footer>
+
+</body>
+</html>
